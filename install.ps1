@@ -106,6 +106,11 @@ if (-not (Test-Path -LiteralPath $AppExe)) { throw ('The install looks incomplet
 # The exe carries the version the app itself shows; prefer it over the tag.
 try { $exeVer = (Get-Item -LiteralPath $AppExe).VersionInfo.ProductVersion; if ($exeVer) { $ver = $exeVer.Trim() } } catch { }
 
+# The mark that this folder is the installer's, holding TrulyTools and nothing else: with it,
+# Settings > Uninstall TrulyTools may remove the folder (a copy unzipped by hand may not).
+$mark = '{ "by": "install.ps1", "version": "' + $ver + '", "at": "' + (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ') + '" }'
+[IO.File]::WriteAllText((Join-Path $Install 'install.json'), $mark)
+
 if ($Test) {
   Write-Host ('  Test install of TrulyTools ' + $ver + ' in ' + $Install + ' (no shortcuts, not started).') -ForegroundColor Green
   Write-Host ''

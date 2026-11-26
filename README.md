@@ -56,12 +56,14 @@ Please send the newest file there.
 
 ## Uninstall
 
-Windows Settings > Apps > Installed apps > **TrulyTools** > Uninstall, or run:
+In TrulyTools: **Settings** (the gear on the left, on the Home Page) > **Uninstall TrulyTools**.
+Or Windows Settings > Apps > Installed apps > **TrulyTools** > Uninstall, or run:
 
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/TrulyAsleep/TrulyTools-dist/main/uninstall.ps1 | iex"
 ```
 
 The tools you installed, their settings and your Discord sign-in are kept in
-`%LOCALAPPDATA%\TrulyTools` unless you download `uninstall.ps1` and run it with `-PurgeData`. A mod
-a tool put into a game stays in that game's mods folder.
+`%LOCALAPPDATA%\TrulyTools` unless you tick the box in TrulyTools' Settings, or download
+`uninstall.ps1` and run it with `-PurgeData`. A mod a tool put into a game stays in that game's mods
+folder. To remove just one tool, use its **Uninstall** in Settings, or **Remove** on the Home Page.

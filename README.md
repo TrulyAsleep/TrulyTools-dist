@@ -23,10 +23,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubus
 It installs to `%LOCALAPPDATA%\Programs\TrulyTools` (no admin needed) and adds Start Menu and
 Desktop shortcuts. The download is about 70 MB and self-contained: no .NET install needed.
 
-To update TrulyTools itself, run the same line again. The tools inside it update on their own.
+TrulyTools updates itself, and so do the tools inside it: a new build comes down in the
+background, and goes in the next time you close TrulyTools (or click the amber **UPDATE** chip at
+the top right to restart with it now). Running the line again also updates it. On 1.0.0-beta.1 or
+beta.2, run the line once more: self-updating starts with beta.3.
 
 Or download `TrulyTools-<version>.zip` from the [releases](../../releases), unzip it anywhere and
-run `TrulyTools.exe`.
+run `TrulyTools.exe`. A copy unzipped by hand doesn't update itself: it says when a new build is
+out.
 
 ## First run
 

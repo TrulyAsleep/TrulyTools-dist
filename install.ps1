@@ -1,7 +1,8 @@
 # TrulyTools - installer (beta).
 # Run from Win+R or any PowerShell window:
 #   powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/TrulyAsleep/TrulyTools-dist/main/install.ps1 | iex"
-# Re-run it any time to update TrulyTools itself to the newest build. The tools inside TrulyTools
+# From 1.0.0-beta.3 on, TrulyTools updates itself (it fetches a new build and puts it in when it
+# closes); re-running this line also updates it to the newest build. The tools inside TrulyTools
 # update themselves. It never downgrades: a newer install is left alone unless $env:TT_FORCE = '1'.
 #
 # For a test: $env:TT_TEST_DIR = '<folder>' installs there instead, with no shortcuts, no Apps
@@ -57,7 +58,10 @@ if ($ver -and (Test-Path -LiteralPath $AppExe) -and -not $env:TT_FORCE) {
 }
 
 # 3. Close the installed copy so its files are not locked: asked first, so its tools stop as they
-#    should, then made to. Only the copy in the install folder: never another TrulyTools.
+#    should, then made to. Only the copy in the install folder: never another TrulyTools. A build
+#    it fetched for itself (TrulyTools.update, beside the folder) goes first: closing it would put
+#    that one in, under this install.
+Remove-Item -LiteralPath ($Install + '.update') -Recurse -Force -ErrorAction SilentlyContinue
 $running = @(Get-Process TrulyTools -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($Install + '\', [StringComparison]::OrdinalIgnoreCase) })
 if ($running) {
   Write-Host '  Closing TrulyTools...'
@@ -102,6 +106,10 @@ if (Test-Path -LiteralPath $Install) { Remove-Item -LiteralPath $Install -Recurs
 Get-ChildItem -LiteralPath $stage -Force | Copy-Item -Destination $Install -Recurse -Force
 Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
 if (-not (Test-Path -LiteralPath $AppExe)) { throw ('The install looks incomplete - ' + $AppExe + ' is missing.') }
+# What a self-update left beside the folder (TrulyTools.update, .old, .update-<id>) is not needed now.
+Get-ChildItem -LiteralPath (Split-Path -Parent $Install) -Directory -ErrorAction SilentlyContinue |
+  Where-Object { $_.Name -like ((Split-Path -Leaf $Install) + '.update*') -or $_.Name -eq ((Split-Path -Leaf $Install) + '.old') } |
+  ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force -ErrorAction SilentlyContinue }
 
 # The exe carries the version the app itself shows; prefer it over the tag.
 try { $exeVer = (Get-Item -LiteralPath $AppExe).VersionInfo.ProductVersion; if ($exeVer) { $ver = $exeVer.Trim() } } catch { }

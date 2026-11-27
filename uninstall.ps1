@@ -17,7 +17,9 @@ Write-Host ''
 Write-Host '  TRULYTOOLS - uninstalling' -ForegroundColor Cyan
 Write-Host ''
 
-# 1. Close the installed copy (its tools stop with it) so its files are not locked.
+# 1. Close the installed copy (its tools stop with it) so its files are not locked. A build it
+#    fetched for itself (TrulyTools.update) goes first, or closing it would put that one in.
+Remove-Item -LiteralPath ($Install + '.update') -Recurse -Force -ErrorAction SilentlyContinue
 $running = @(Get-Process TrulyTools -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($Install + '\', [StringComparison]::OrdinalIgnoreCase) })
 foreach ($p in $running) { [void]$p.CloseMainWindow() }
 foreach ($p in $running) { if (-not $p.WaitForExit(10000)) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue } }
@@ -30,6 +32,10 @@ if (Test-Path -LiteralPath $Install) {
 } else {
   Write-Host ('  No install found at ' + $Install)
 }
+# What a self-update left beside it (TrulyTools.old, TrulyTools.update-<id>).
+Get-ChildItem -LiteralPath (Split-Path -Parent $Install) -Directory -ErrorAction SilentlyContinue |
+  Where-Object { $_.Name -like 'TrulyTools.update*' -or $_.Name -eq 'TrulyTools.old' } |
+  ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force -ErrorAction SilentlyContinue }
 
 # 3. The shortcuts.
 foreach ($dir in @([Environment]::GetFolderPath('Programs'), [Environment]::GetFolderPath('Desktop'))) {

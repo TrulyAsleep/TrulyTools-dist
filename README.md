@@ -23,10 +23,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubus
 It installs to `%LOCALAPPDATA%\Programs\TrulyTools` (no admin needed) and adds Start Menu and
 Desktop shortcuts. The download is about 70 MB and self-contained: no .NET install needed.
 
-TrulyTools updates itself, and so do the tools inside it: a new build comes down in the
-background, and goes in the next time you close TrulyTools (or click the amber **UPDATE** chip at
-the top right to restart with it now). Running the line again also updates it. On 1.0.0-beta.1 or
-beta.2, run the line once more: self-updating starts with beta.3.
+TrulyTools updates itself, and so do the tools inside it. A new TrulyTools comes down in the
+background and waits for you: the next start asks (**Update now** or **Not now**), or the amber
+**UPDATE** chip at the top right restarts with it now. Running the line again also updates it. On
+1.0.0-beta.1 or beta.2, run the line once more: self-updating starts with beta.3.
+
+TrulyTools checks its own files at every start, and every update before it goes in. If a file was
+changed or is missing, a window says which and offers **Repair**.
 
 Or download `TrulyTools-<version>.zip` from the [releases](../../releases), unzip it anywhere and
 run `TrulyTools.exe`. A copy unzipped by hand doesn't update itself: it says when a new build is
@@ -45,8 +48,10 @@ out.
 
 Tell Truly in the Discord: https://discord.gg/3YCsQCaep9
 
-If TrulyTools crashes, it says so and saves what happened in `%LOCALAPPDATA%\TrulyTools\logs`.
-Please send the newest file there.
+If TrulyTools crashes, a window opens with what happened, your Windows account name taken out:
+read it, then **Copy for Discord** and paste it there, or **Open folder** to attach the file.
+**Settings > Report a problem** opens the same window any time. The files are in
+`%LOCALAPPDATA%\TrulyTools\crashes`.
 
 ## Known gaps in this beta
 

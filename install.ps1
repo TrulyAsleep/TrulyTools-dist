@@ -1,9 +1,10 @@
-# TrulyTools - installer (beta).
+# TrulyTools - installer.
 # Run from Win+R or any PowerShell window:
 #   powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/TrulyAsleep/TrulyTools-dist/main/install.ps1 | iex"
-# From 1.0.0-beta.3 on, TrulyTools updates itself (it fetches a new build and puts it in when it
-# closes); re-running this line also updates it to the newest build. The tools inside TrulyTools
-# update themselves. It never downgrades: a newer install is left alone unless $env:TT_FORCE = '1'.
+# It installs the newest finished build. TrulyTools then updates itself (it fetches a new build and asks
+# before it puts it in), and so do the tools inside it; re-running this line also updates it. It never
+# downgrades: a newer install is left alone unless $env:TT_FORCE = '1'. $env:TT_CHANNEL = 'beta' takes
+# the newest build of all, betas included.
 #
 # For a test: $env:TT_TEST_DIR = '<folder>' installs there instead, with no shortcuts, no Apps
 # entry, and nothing started. $env:TT_TEST_ZIP = '<zip>' installs that zip instead of a download.
@@ -21,17 +22,27 @@ Write-Host ''
 Write-Host '  TRULYTOOLS - installing' -ForegroundColor Cyan
 Write-Host ''
 
-# 1. The newest build: the newest release whose tag is a version (v1.0.0-beta.1 and so on). The
-#    "feed" release is the tool list the app reads, not a build, and has no version tag.
+# 1. The newest finished build: the release with the highest version, betas (v1.0.1-beta.1) left out
+#    unless they are asked for or there is nothing else. By version, not by date. The "feed" release is
+#    the tool list the app reads, not a build, and has no version tag.
 $VersionTag = '^[vV]\d+(\.\d+)+([-+].*)?$'
 $AppZipRx   = '^TrulyTools-\d[0-9A-Za-z.+-]*\.zip$'
+# v1.0.1-beta.2 -> '00001.00000.00001.0.00002': as text, in the order of versions, a finished build after its betas.
+function Get-BuildOrder([string]$tag) {
+  $m = [regex]::Match($tag, '^[vV](\d{1,5})\.(\d{1,5})\.(\d{1,5})(?:-[A-Za-z]+\.(\d{1,5}))?$')
+  if (-not $m.Success) { return '' }
+  '{0:D5}.{1:D5}.{2:D5}.{3}.{4:D5}' -f [int]$m.Groups[1].Value, [int]$m.Groups[2].Value, [int]$m.Groups[3].Value,
+    $(if ($m.Groups[4].Success) { 0 } else { 1 }), $(if ($m.Groups[4].Success) { [int]$m.Groups[4].Value } else { 0 })
+}
 $ver = ''; $ZipUrl = ''; $digest = ''
 if ($env:TT_TEST_ZIP) {
   $ZipUrl = [IO.Path]::GetFullPath($env:TT_TEST_ZIP)
 } else {
   try {
-    $rel = (Invoke-RestMethod ('https://api.github.com/repos/' + $Repo + '/releases?per_page=30') -Headers $Api) |
-      Where-Object { -not $_.draft -and $_.tag_name -match $VersionTag } | Select-Object -First 1
+    $all = @((Invoke-RestMethod ('https://api.github.com/repos/' + $Repo + '/releases?per_page=100') -Headers $Api) |
+      Where-Object { -not $_.draft -and $_.tag_name -match $VersionTag } | Sort-Object { Get-BuildOrder $_.tag_name } -Descending)
+    $rel = $all | Where-Object { $env:TT_CHANNEL -eq 'beta' -or $_.tag_name -notmatch '-' } | Select-Object -First 1
+    if (-not $rel) { $rel = $all | Select-Object -First 1 }
   } catch {
     throw 'Could not reach the list of TrulyTools builds on GitHub - check the connection and try again in a minute.'
   }

@@ -48,7 +48,8 @@ out.
 ## Help and feedback
 
 **Support** (the question mark on the left) answers the common questions. For anything else, ask in
-our Discord: https://discord.gg/3YCsQCaep9
+our Discord: https://discord.gg/3FGjsUzFFJ. It asks new people for a join key: TrulyTools shows yours on
+its Discord page (the Discord button on the left), with the steps to get in.
 
 If TrulyTools crashes, a window opens with what happened, your Windows account name taken out:
 read it, then **Copy for Discord** and paste it there, or **Open folder** to attach the file.
@@ -58,7 +59,8 @@ read it, then **Copy for Discord** and paste it there, or **Open folder** to att
 ## Known gaps
 
 - Tickets can't be sent from inside TrulyTools yet, so Support points to the Discord instead.
-- **Discord sign-in** works and shows your picture. Roles for each game aren't switched on yet.
+- **Discord sign-in** works, and shows your picture and your join key. Roles for each game aren't
+  switched on yet.
 - **Push 2 Pass:** don't run the standalone Push 2 Pass and the one in TrulyTools at the same
   time: both listen for the game's telemetry. The first start in TrulyTools copies your
   standalone settings and downloads; after that the two are separate.
